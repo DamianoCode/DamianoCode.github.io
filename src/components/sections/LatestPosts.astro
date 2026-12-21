@@ -7,7 +7,7 @@ import { getPublishedPosts } from '../../lib/posts';
 const posts = localeOf(Astro) === 'pl' ? (await getPublishedPosts()).slice(0, 3) : [];
 ---
 
-{/* Bez wpisów sekcja się nie pokazuje: pusta zapowiedź na stronie głównej to wypełniacz. Link do /blog zostaje w menu. */}
+{/* Bez wpisów sekcja się nie pokazuje: pusta zapowiedź na stronie głównej to wypełniacz. */}
 {posts.length > 0 && (
 <section class="wrap block" id="blog" aria-labelledby="blog-h">
   <h2 id="blog-h" class="block-title">Blog</h2>

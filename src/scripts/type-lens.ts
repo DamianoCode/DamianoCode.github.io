@@ -423,18 +423,25 @@ export function initTypeLens(root: HTMLElement, section: HTMLElement, onAxes?: A
     measureGeometry();
     bind();
     await Promise.all(lines.map((line) => line.ready));
-    if (!reduce.matches && document.documentElement.dataset.pageEntry !== 'home') {
+    if (!scrollY && !reduce.matches && document.documentElement.dataset.pageEntry !== 'home') {
       // Jedno wejście: soczewka przejeżdża przez napis, potem wszystko wraca do spoczynku.
       sweepStart = performance.now();
       wake();
     }
 
+    // Przewijanie przejmuje ruch arkusza. Wygaszamy soczewkę, zanim napis zniknie.
+    window.addEventListener('scroll', () => {
+      if (!sweepStart && lensX === null) return;
+      sweepStart = 0;
+      release();
+    }, { passive: true });
     reduce.addEventListener('change', bind);
     finePointer.addEventListener('change', bind);
     new ResizeObserver(() => measureGeometry()).observe(root);
     new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
-      if (visible && (sweepStart || lensX !== null)) wake();
+      if (!visible) settle();
+      else if (sweepStart || lensX !== null) wake();
     }).observe(root);
   });
 }

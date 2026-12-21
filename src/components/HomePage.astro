@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from './Hero.astro';
-import Collab from './sections/Collab.astro';
 import AiWork from './sections/AiWork.astro';
 import Contact from './sections/Contact.astro';
 import ContactDock from './ContactDock.astro';
@@ -54,7 +53,6 @@ const profilePage = {
 <Base jsonLd={[profilePage, projectList]} ownHeader alternates={{ pl: home('pl'), en: home('en') }}>
   <Hero slot="banner" />
   <Projects />
-  <Collab />
   <AiWork />
   <Skills />
   <LatestPosts />

@@ -118,6 +118,8 @@ const website = {
         };
         const prepare = (transition, activation, incoming = false) => {
           if (!transition) return;
+          // The browser can cancel either capture, including after a motion preference change.
+          transition.ready.catch(() => {});
           if (reduced.matches) {
             transition.skipTransition();
             return;
@@ -149,7 +151,8 @@ const website = {
             }).catch(() => {}); // A newer navigation may legitimately supersede this capture.
           }
           // Outbound documents can return from bfcache. Never cache a transition pose.
-          transition.finished.finally(() => delete root.dataset.pageTransition);
+          const clearTransition = () => delete root.dataset.pageTransition;
+          transition.finished.then(clearTransition, clearTransition);
         };
         window.addEventListener('pageswap', (event) => prepare(event.viewTransition, event.activation));
         window.addEventListener('pagereveal', (event) => prepare(event.viewTransition, window.navigation?.activation, true));

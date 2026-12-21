@@ -1,17 +1,15 @@
-/**
- * Przewijanie do kotwic na tej samej stronie. Natywne `scroll-behavior: smooth` przy długich dystansach
- * przelatuje przez stos arkuszy tak szybko, że wygląda jak przeskok. Tu czas rośnie z dystansem, ruch rusza
- * i hamuje łagodnie, a bardzo daleką drogę skraca się do kilku ostatnich ekranów, żeby nie migały
- * wszystkie karty po kolei.
- *
- * Każdy ruch użytkownika (kółko, dotyk, klawisz) przerywa animację i oddaje mu stronę.
- * Przy ograniczonym ruchu cel jest ten sam, ale bez animacji. Link „Przejdź do treści” zostaje natywny.
- */
+// Pełna droga bez przeskoku. Łagodny start i koniec, mniejsza prędkość
+// w środku długich przejazdów niż przy krzywej sześciennej.
+const ease = (t: number) => (1 - Math.cos(Math.PI * t)) / 2;
 
-/** Najdłuższa przewijana droga, w wysokościach ekranu; resztę pokonuje się od razu na starcie. */
-const MAX_TRAVEL = 4;
+export const anchorTravel = new EventTarget();
+export let destination: Element | null = null;
 
-const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+function setDestination(target: Element | null) {
+  if (target === destination) return;
+  destination = target;
+  anchorTravel.dispatchEvent(new Event('change'));
+}
 
 /**
  * Mierzymy położenie w układzie, nie aktualne położenie przyklejonej karty pod następnymi arkuszami.
@@ -31,7 +29,8 @@ function targetY(target: Element) {
       element.style.setProperty('position', 'static', 'important');
     }
     const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
-    const y = target.getBoundingClientRect().top + window.scrollY - margin;
+    const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const y = target.getBoundingClientRect().top + window.scrollY - margin - padding;
     return Math.max(0, Math.min(y, document.documentElement.scrollHeight - window.innerHeight));
   } finally {
     for (const { element, value, priority } of sticky) {
@@ -42,6 +41,8 @@ function targetY(target: Element) {
 }
 
 function hashTarget(hash: string) {
+  // Starsze odnośniki do oferty prowadzą teraz do wspólnej sekcji kontaktu.
+  if (hash === '#wspolpraca') return document.getElementById('kontakt');
   try {
     return hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
   } catch {
@@ -55,6 +56,7 @@ export function initAnchorScroll() {
 
   const stop = () => {
     cancelAnimationFrame(frame);
+    setDestination(null);
     frame = 0;
   };
   for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const) {
@@ -91,14 +93,9 @@ export function initAnchorScroll() {
 
     const vh = window.innerHeight;
     const end = targetY(target);
-    let from = window.scrollY;
-    if (!reduced.matches && Math.abs(end - from) > MAX_TRAVEL * vh) {
-      from = end + Math.sign(from - end) * MAX_TRAVEL * vh;
-      window.scrollTo({ top: from, behavior: 'instant' });
-    }
+    const from = window.scrollY;
     const distance = end - from;
-    const duration = Math.min(1100, 320 + 180 * Math.sqrt(Math.abs(distance) / vh));
-    const startTime = performance.now();
+    const duration = Math.min(1650, 340 + 280 * Math.sqrt(Math.abs(distance) / vh));
 
     // Adres jak po zwykłym kliknięciu kotwicy, ale bez drugiego, natywnego skoku.
     if (location.hash !== hash) history.pushState(null, '', hash);
@@ -108,19 +105,26 @@ export function initAnchorScroll() {
       target.focus({ preventScroll: true });
     }
 
-    if (reduced.matches) {
+    if (reduced.matches || Math.abs(distance) < 1) {
       window.scrollTo({ top: end, behavior: 'instant' });
       return;
     }
 
+    setDestination(target);
+    let previous: number | undefined;
+    let elapsed = 0;
     const step = (now: number) => {
-      const t = Math.min(1, (now - startTime) / duration);
-      window.scrollTo({ top: from + distance * easeInOutCubic(t), behavior: 'instant' });
+      // Po wolnej klatce wydłuż przejazd zamiast nadrabiać dystans skokiem.
+      elapsed += Math.min(24, now - (previous ?? now));
+      previous = now;
+      const t = reduced.matches ? 1 : Math.min(1, elapsed / duration);
+      window.scrollTo({ top: from + distance * ease(t), behavior: 'instant' });
       if (t < 1) {
         frame = requestAnimationFrame(step);
         return;
       }
       frame = 0;
+      setDestination(null);
     };
     frame = requestAnimationFrame(step);
   });

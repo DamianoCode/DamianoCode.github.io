@@ -15,7 +15,7 @@ const live = lead.links[0];
 const copy = {
   pl: {
     statement: ['Buduję aplikacje.', 'Ogarniam agentów.'],
-    intro: ['Aplikacje od bazy danych po interfejs: Next.js, TypeScript, PostgreSQL. Ostatnio', 'wspólna mapa dla paczki znajomych. Działa na'],
+    intro: ['Projektuję bazy danych i piszę interfejsy w Next.js. Tak powstało', 'mapa, na której znajomi wspólnie oceniają miejsca. Zajrzyj na'],
     projects: 'Zobacz projekty',
     contact: 'Napisz do mnie',
     city: 'Miasto',
@@ -24,7 +24,7 @@ const copy = {
   },
   en: {
     statement: ['I build apps.', 'I wrangle agents.'],
-    intro: ['Apps from the database to the interface: Next.js, TypeScript, PostgreSQL. Most recently', 'a shared map for a group of friends. Live at'],
+    intro: ['I design databases and build interfaces with Next.js. One example is', 'a map where friends can rate places together. Try it at'],
     projects: 'See the projects',
     contact: 'Write to me',
     city: 'City',
@@ -42,13 +42,10 @@ const lines = [
 ---
 
 <header class="hero" aria-labelledby="hero-title">
-  <!-- Pierwszy arkusz strony: papierowy, w ramie z sadzy, z nagłówkiem strony w środku. Na komputerze przy przewijaniu zostaje
-       przypięty i odsuwa się w głąb, a następna sekcja nasuwa się na niego jak kolejny arkusz na stos.
-       Strona zamyka się karminowym arkuszem Kontakt. Cały arkusz jest nagłówkiem strony (banner), więc stoi
-       przed <main>, a skok do treści prowadzi od razu do projektów. -->
-  <div class="hero-pin">
+  <!-- Menu zachowuje górną krawędź arkusza przez cały ruch. -->
+  <SiteHeader onHome />
+  <div class="hero-frame">
   <div class="sheet sheet-wide hero-sheet">
-    <SiteHeader />
     <div class="wrap hero-inner">
       <div class="stage">
         <h1 id="hero-title" class="hero-title">
@@ -108,21 +105,13 @@ const lines = [
 </header>
 
 <script>
+  import { initNavigation } from '../scripts/navigation';
   import { initTypeLens } from '../scripts/type-lens';
 
+  initNavigation();
   const root = document.querySelector<HTMLElement>('[data-type]');
   const section = root?.closest<HTMLElement>('.hero');
   if (root && section) initTypeLens(root, section);
-
-  // Przypięty arkusz po przewinięciu jest pod następną sekcją. Fokus klawiatury w nim przewija stronę na górę,
-  // gdzie hero jest w pełni widoczne.
-  const pin = document.querySelector<HTMLElement>('.hero-pin');
-  section?.addEventListener('focusin', (e) => {
-    const target = e.target as HTMLElement;
-    if (pin && scrollY > 0 && target.matches(':focus-visible') && getComputedStyle(pin).position === 'sticky') {
-      scrollTo({ top: 0 });
-    }
-  });
 </script>
 
 <style>
@@ -135,19 +124,35 @@ const lines = [
     --ink-soft: #5a564f;
     --accent: var(--brand-crimson);
     --mark-body: var(--brand-ink);
+    --bar-height: 3.75rem;
     --row-gap: clamp(0.25rem, 1.5vh, 1rem);
     position: relative;
     color: var(--ink);
   }
   /* Rama z sadzy wokół papierowego arkusza, w obu motywach. */
-  .hero-pin {
-    padding-block: var(--sheet-gap);
+  .hero-frame {
+    padding-bottom: var(--sheet-gap);
     background: var(--brand-ink);
+  }
+
+  /* Stała zakładka do połowy wysokości menu. Przeglądarka przesuwa
+     arkusz pod nią bez obliczania wycięcia w każdej klatce. */
+  .hero-frame::before {
+    content: '';
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    height: calc(max(var(--sheet-gap), env(safe-area-inset-top)) + var(--bar-height) / 2);
+    margin-bottom: calc(var(--bar-height) / -2);
+    background: var(--brand-ink);
+    pointer-events: none;
   }
 
   /* Arkusz ma zaokrąglenia pozostałych (klasa `.sheet`), ale nie ich największą szerokość: zajmuje całe okno
      z małym odstępem od krawędzi i mieści się w pierwszym ekranie. Nagłówek u góry, treść przy dolnej krawędzi. */
   .hero-sheet {
+    padding-top: var(--bar-height);
     position: relative;
     display: flex;
     flex-direction: column;
@@ -157,6 +162,9 @@ const lines = [
   }
   /* Treść hero rozciąga się na całą szerokość górnego arkusza, tak jak wspólny SiteHeader. */
   /* Najmniejszy odstęp od menu: na niskim laptopie treść wypełnia cały arkusz i imię stykało się z menu. */
+  @media (max-width: 47.99rem) {
+    .hero-sheet { padding-top: 6.5rem; }
+  }
   .hero-inner {
     max-width: none;
     margin-top: auto;
@@ -166,7 +174,7 @@ const lines = [
     outline-color: var(--accent);
   }
 
-  /* Pierwsza sekcja treści jest nieprzezroczysta i leży nad hero: przy przewijaniu nasuwa się na arkusz. */
+  /* Za arkuszem odsłania się sekcja projektów. */
   :global(.hero ~ main > section:first-of-type) {
     position: relative;
     z-index: 1;
@@ -334,7 +342,7 @@ const lines = [
     height: 0.55rem;
     border-radius: 50%;
     background: #1e6b47;
-    box-shadow: 0 0 0 0 color-mix(in srgb, #1e6b47 50%, transparent);
+    position: relative;
   }
 
   /* Komputer: tekst w lewej kolumnie, ilustracja w prawej, oparta o kreskę nad paskiem na dole. */
@@ -408,109 +416,41 @@ const lines = [
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .status-dot {
+    .status-dot::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: inherit;
+      opacity: 0.45;
       animation: pulse 2.4s ease-out infinite;
     }
-
-    /* Telefon i niskie okno: hero przewija się normalnie, a wychodząc z ekranu lekko maleje. */
-    @supports (animation-timeline: view()) {
-      .hero {
-        view-timeline: --hero;
-      }
-      .hero-sheet {
-        transform-origin: 50% 100%;
-        animation: leave linear both;
-        animation-timeline: --hero;
-        animation-range: exit 0% exit 100%;
-      }
-    }
   }
 
-  /* Komputer: stos arkuszy. Sekcja hero jest torem o wysokość ekranu dłuższym od arkusza; arkusz jest w nim
-     przypięty, maleje i ciemnieje, a następna sekcja (podciągnięta o tę samą wysokość) nasuwa się na niego
-     z zaokrąglonymi rogami i cieniem. Arkusz nie wychodzi poza swój tor, więc nigdy nie prześwituje pod
-     dalszymi sekcjami. Animowane są tylko transform i opacity. */
-  @media (prefers-reduced-motion: no-preference) and (min-width: 64rem) and (min-height: 44rem) {
-    @supports (animation-timeline: scroll()) {
-      .hero {
-        --travel: 100svh;
-        height: calc(100svh + var(--travel));
-      }
-      .hero-pin {
-        position: sticky;
-        top: 0;
-        height: 100svh;
-      }
-      /* Tło pod arkuszem gaśnie razem z nim, więc krawędź i rogi wjeżdżającej sekcji są wyraźne w obu motywach. */
-      .hero-pin::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        z-index: -1;
-        background: #0b0b0d;
-        opacity: 0;
-        pointer-events: none;
-        animation: fade-in linear both;
-        animation-timeline: scroll(root);
-        animation-range: 0 var(--travel);
-      }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) and (animation-range: exit-crossing 100%) {
       .hero-sheet {
-        transform-origin: 50% 50%;
-        animation: recede linear both;
-        animation-timeline: scroll(root);
-        animation-range: 0 var(--travel);
+        view-timeline: --paper block;
+        view-timeline-inset: var(--sheet-gap) 0px;
       }
-      .hero-sheet::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        border-radius: inherit;
-        background: var(--brand-ink);
-        pointer-events: none;
-        opacity: 0;
-        animation: dim linear both;
-        animation-timeline: scroll(root);
-        animation-range: 0 var(--travel);
-      }
-      /* <main> zaczyna się pod torem hero, ale pierwsza sekcja wystaje z niego w górę o długość toru;
-         skok do treści ma się zatrzymać na niej, a nie ekran niżej. */
-      :global(.hero ~ main) {
-        scroll-margin-top: 100svh;
-      }
-      :global(.hero ~ main > section:first-of-type) {
-        margin-top: calc(-1 * var(--travel, 100svh));
-        border-radius: 2rem 2rem 0 0;
-        box-shadow: 0 -1.25rem 3rem -1.5rem rgb(0 0 0 / 0.45);
-        /* Rozmycie cienia sięga kilka pikseli poniżej sekcji i rysowało blady pas pod archiwum;
-           cień ma padać tylko w górę, na hero. */
-        clip-path: inset(-6rem -6rem 0 -6rem);
+      .hero-inner {
+        transform-origin: center bottom;
+        animation: tuck linear both;
+        animation-timeline: --paper;
+        animation-range: exit-crossing 0% exit-crossing 100%;
       }
     }
   }
-  @keyframes leave {
-    to {
-      transform: scale(0.94);
-    }
-  }
-  @keyframes recede {
-    to {
-      transform: scale(0.92);
-    }
-  }
-  @keyframes dim {
-    to {
-      opacity: 0.22;
-    }
-  }
-  @keyframes fade-in {
-    to {
-      opacity: 1;
-    }
+  @keyframes tuck {
+    from { transform: scale(1); }
+    72% { opacity: 1; }
+    92%, to { transform: scale(0.84); opacity: 0; }
   }
   @keyframes pulse {
     70%,
     100% {
-      box-shadow: 0 0 0 0.45rem color-mix(in srgb, #1e6b47 0%, transparent);
+      transform: scale(2.6);
+      opacity: 0;
     }
   }
 </style>
