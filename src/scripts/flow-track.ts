@@ -18,13 +18,13 @@ export function initFlowTrack(flow: HTMLElement) {
   const track = flow.querySelector<HTMLElement>('.track');
   const stations = [...flow.querySelectorAll<HTMLElement>('[data-station]')];
   if (!track || stations.length === 0) return;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
   let active = -1;
   let timer = 0;
   let visible = false;
   let pinned = false;
-  let started = false;
+  let inView = false;
 
   const set = (index: number) => {
     active = index;
@@ -48,10 +48,25 @@ export function initFlowTrack(flow: HTMLElement) {
 
   track.style.setProperty('--step', `${STEP_MS}ms`);
   track.style.setProperty('--drain', `${DRAIN_MS}ms`);
-  track.classList.add('is-live');
+  const sync = () => {
+    visible = inView && !document.hidden && !reduced.matches;
+    track.classList.toggle('is-live', !reduced.matches);
+    track.classList.toggle('is-running', visible);
+    if (!visible) {
+      clearTimeout(timer);
+      pinned = false;
+      track.classList.remove('is-pinned');
+      set(-1);
+      return;
+    }
+    if (active < 0) set(0);
+    schedule();
+  };
+  document.addEventListener('visibilitychange', sync);
+  reduced.addEventListener('change', sync);
 
   track.addEventListener('pointerover', (event) => {
-    if (event.pointerType !== 'mouse') return;
+    if (!visible || event.pointerType !== 'mouse') return;
     const station = (event.target as HTMLElement).closest<HTMLElement>('[data-station]');
     const index = station ? stations.indexOf(station) : -1;
     if (index < 0 || (pinned && index === active)) return;
@@ -69,14 +84,8 @@ export function initFlowTrack(flow: HTMLElement) {
 
   new IntersectionObserver(
     ([entry]) => {
-      visible = entry.isIntersecting;
-      track.classList.toggle('is-running', visible);
-      if (visible && !started) {
-        started = true;
-        set(0);
-      }
-      if (visible) schedule();
-      else clearTimeout(timer);
+      inView = entry.intersectionRatio >= 0.4;
+      sync();
     },
     { threshold: 0.4 },
   ).observe(flow);

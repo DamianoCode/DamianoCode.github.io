@@ -172,7 +172,7 @@ components:
 
 **Creative North Star: "Printed in Soot and Crimson"**
 
-The site is a stack of printed sheets: mineral paper, soot-black ink and one crimson, the same three colors as the keyboard mark, the favicon, the share image and the avatar on his profiles. The hero is the first sheet, a pale paper sheet held in a narrow soot frame and carrying the site header; on desktop it stays pinned, shrinks and dims as the next sheet slides over it, on phones it simply scrolls away and shrinks a little. The page closes on a crimson Contact sheet, and subpages open on a crimson masthead. Every product keeps a sheet in its own colors, taken from its screenshots.
+The site is a stack of printed sheets: mineral paper, soot-black ink and one crimson, the same three colors as the keyboard mark, the favicon, the share image and the avatar on his profiles. The hero is the first sheet, a pale paper sheet held in a narrow soot frame and carrying the site header; its lower edge rolls up to meet the navigation while both side margins stay fixed. The page closes on a crimson Contact sheet, and subpages open on a crimson masthead. Every product keeps a sheet in its own colors, taken from its screenshots.
 
 The voice is the typeface pushed to one end of its range: Anybody at width 58 and weight 850 for every name and title, a heavy, narrow, poster-like cut. Literata, an optical-size serif, carries the reading text so the display never has to explain anything. Width is still the motion axis: section titles fill with ink as they enter, the hero name breathes under a lens.
 
@@ -197,7 +197,7 @@ Warm mineral paper and soot ink with one saturated accent, Crimson, plus a palet
 - **Night Crimson** (#ef5b6b): the theme accent (`--accent`) in dark mode, because brand crimson on soot is only 3:1. Crimson sheets stay brand crimson.
 
 ### Neutral
-- **Paper** (#e9e5de, `--brand-paper`): page background in light mode, the hero sheet in both themes, text on crimson and soot surfaces. **Paper Deep** (#ded8ce): secondary surface (Collaboration sheet).
+- **Paper** (#e9e5de, `--brand-paper`): page background in light mode, the hero sheet in both themes, text on crimson and soot surfaces. **Paper Deep** (#ded8ce): secondary paper surface.
 - **Ink** (#17171a, `--brand-ink`, "sadza"): body text and headings; the hero frame and the inverted AI sheet. **Ink Soft** (#5a564f): intros, metadata, secondary text (5.8:1 on paper).
 - **Rule** (#c4bdb1): hairlines and table rules.
 - **Night Paper**, **Night Paper Deep**, **Night Ink Soft**, **Night Rule**: the dark theme counterparts; ink becomes Paper.
@@ -227,13 +227,13 @@ The fallbacks are local Arial and Georgia with `size-adjust` (108% and 105%), so
 **Character:** a heavy, narrow grotesque that reads like a printed poster, paired with a warm bookish serif. The display does the talking, the serif does the explaining. No third family: labels and metadata use Anybody at a narrower width instead of a monospace.
 
 ### Tokens
-- `--tight` (58%) and `--heavy` (850): the display voice. Hero name, section titles, subpage titles, product names, the Collaboration question, the Contact email.
+- `--tight` (58%) and `--heavy` (850): the display voice. Hero name, section titles, subpage titles, product names, the Contact email.
 - `--tight-sub` (74%): subheads, one notch wider for legibility at 1.5–2.8rem (bento tiles, contact questions, matrix row names, CV and blog headings).
 
 ### Hierarchy
 - **Hero name**: two lines, left-aligned, sized by script to the sheet (`--type-height`), at rest width 58 / weight 850; under the lens 50–115 width and 640–900 weight.
 - **Hero statement**: the same voice in Crimson, two lines ("Buduję aplikacje. / Ogarniam agentów."), clamp(1.75rem, min(3.6vw, 6svh), 3.4rem); on short laptops (≤50rem tall) the hero tightens its spacing so the name stays at least 2.5× the statement; below 40rem the statement opens to width 68% at 2rem (`--step-2`), because the narrowest cut closes its counters at small sizes.
-- **Kinetic section title** (850, up to 9rem, 5.5rem below 40rem, fitted to the column, width 58%): grows from width 50% / weight 200 to the display voice as it enters, like ink filling in; the start state is narrower than the end, so it never overflows. Size is `100cqi / (--fit × 1.05)` against the `.wrap` column (a size container), so titles inside sheets respect the sheet's own inset. The phone cap keeps all titles within 76–88px instead of swinging with word length. `--fit` is the width in em at the end state.
+- **Kinetic section title** (850, up to 9rem, 5.5rem below 40rem, fitted to the column, width 58%): expands from 84% horizontal scale and 60% opacity as it enters. Fixed font axes avoid reshaping text on every frame. Size is `100cqi / (--fit × 1.05)` against the `.wrap` column (a size container), so titles inside sheets respect the sheet's own inset. The phone cap keeps all titles within 76–88px instead of swinging with word length. `--fit` is the width in em at the end state.
 - **Title** (product names): 850 at width 58%, clamp(2.75rem, 12.5vw, 7rem), min(7.5rem, 6.6vw) from 64rem; about half the section title on phones, so the product never reads as a caption.
 - **Subhead** (850, width 74%).
 - **Wordmark** (850, width 62%, 1.6rem, tracking -0.005em): the lowercase signature beside the keyboard mark, independent of the general label scale.
@@ -264,11 +264,11 @@ The CV reading column is capped at 76rem with paragraphs no wider than 65ch. On 
 
 ## Elevation & Depth
 
-Depth is physical: sheets lie on top of each other. Shadows are soft and cast upward onto the sheet beneath. The pinned hero recedes (scale 0.92) and dims under a soot veil while a near-black backdrop (#0b0b0d) fades in behind it, so the incoming sheet's corners stay visible in both themes.
+Depth is physical: sheets lie on top of each other. A fine edge separates the sheets. Soft shadows lift the device images. The hero artwork and type recede together under the opaque navigation. A sticky strip of soot overlaps the upper half of the bar so its corners stay clean at any scroll speed. The menu casts a shadow only once the lower edge meets it.
 
 ### Shadow Vocabulary
 - **Sheet over sheet** (`0 -1.25rem 3rem -1.5rem rgb(0 0 0 / 0.45)`): the sheet that slides over the hero.
-- **Card lift** (`0 -0.5rem 2.5rem -0.75rem var(--shadow)`): product cards in the sticky stack.
+- **Card edge** (`0 -1px 0 var(--line)`) separates product cards in the sticky stack. A numbered index links directly to the featured projects.
 - **Edge lift** (`0 -0.3rem 0.7rem -0.4rem rgb(0 0 0 / 0.3)`): the closing stack edges.
 - **Screen float** (`0 0 0 1px var(--line), 0 2rem 3.5rem -1.25rem var(--shadow)`): screenshots in cards.
 
@@ -297,9 +297,11 @@ Hairline border in the local line color, `--radius-control`, Anybody 0.85rem at 
 - **Inverted sheet:** the AI section swaps paper and ink (soot sheet in light mode, paper sheet in dark mode).
 
 ### Navigation
-One `SiteHeader` everywhere: the keyboard mark and the wordmark "damianocode" on the left, four section links on the right in content order: Projects, AI agents, Skills, Contact. On subpages these links return to the matching homepage anchors. CV and, once it has published content, the Polish-only Blog sit in a separate page/language group after the section menu. A 1px ink hairline at 40% opacity separates the groups on desktop; it disappears in the two-row phone layout. The language switch ("EN" on Polish pages, "PL" on English ones) uses Anybody 700 with 0.04em tracking; on CV it preserves the corresponding CV route.
+The homepage header keeps the full width and gutters of the hero. The sheet closes around the header as its bottom edge travels up with the page. The closed bar turns soot black. One crimson key slides beneath the current section (`aria-current="location"`) and adapts to each text label. A fine line inside the active key tracks progress through that chapter. Unlisted content remains with the previous chapter until the next linked heading. Below 48rem only the section row stays in the capsule. Keyboard focus on the brand or utilities restores both rows. Reduced motion keeps the content at its original scale and switches the mobile menu directly between poses.
 
-All header links have 44px minimum height and a 2px local-accent underline on hover. Page shortcuts use the same underline and `aria-current="page"` for the current page; section links have a pressed underline, without claiming a current-page state. Keyboard focus keeps the local 3px outline. The header inherits paper/ink colors from the hero or paper-on-crimson from the subpage masthead; the page/language group is separated by spacing rather than an external-link icon. Below 48rem that whole group moves beside the mark and the four section links take the second row.
+One `SiteHeader` everywhere: the keyboard mark and the wordmark "damianocode" on the left, five text links on the homepage in content order (Projects, AI agents, Skills, After hours, Contact). The Polish blog joins the row before After hours when posts are available. On subpages these links return to the matching homepage anchors. CV and the language switch sit together. Subpages also link directly to the blog archive when available. A 1px ink hairline at 40% opacity separates the groups on desktop; it disappears in the two-row phone layout. The language switch ("EN" on Polish pages, "PL" on English ones) uses Anybody 700 with 0.04em tracking; on CV it preserves the corresponding CV route.
+
+All header links have 44px minimum height. Homepage section links lift by 2px and show a small dot on pointer hover. Subpage links use a 2px local-accent underline. Page shortcuts use the same underline and `aria-current="page"` for the current page. Keyboard focus keeps the local 3px outline. The header inherits paper/ink colors from the hero or paper-on-crimson from the subpage masthead; the page/language group is separated by spacing rather than an external-link icon. Below 48rem that whole group moves beside the mark and the section links take the second row.
 
 ### CV document panel
 A quiet Paper Deep container with `--radius-control` corners and 1.5rem padding. The crimson download action has a paper label, a smaller PDF tag and a drawn 1.25rem download arrow; it uses Anybody 600 at the large-label size, 0.7rem / 1.1rem padding and a minimum height of 3rem. Hover deepens to Crimson Deep; focus keeps the local accent outline. Document language, size and date sit below in the metadata face, followed by links to open the PDF and switch CV language. In light mode those secondary links use Crimson Deep for contrast; in dark mode they use Night Crimson. This panel is tonal rather than lifted: no shadow. It appears before the profile text on phones and beside it on wide screens.
@@ -333,8 +335,8 @@ Right under the intro the crimson Contact sheet splits into two paths, project f
 ### Closing stack (signature)
 Above Contact the edges of every product sheet peek out in card order, stepped narrower with depth, each in the product's accent (Claudius in Crimson). A view timeline fans them out as Contact rides in; without scroll timelines and under reduced motion the stack is simply open.
 
-### Collaboration sheet
-Right after Projects, a Paper Deep sheet: a large display question "Masz pomysł na aplikację?", a lead line with PlaceMates as proof, a crimson button and a link; recruiters follow in a narrower column (8fr/4fr from 60rem) behind a 1px rule.
+### Project enquiries
+Projects lead straight into AI agents. The Contact sheet handles both project enquiries and recruiting.
 
 ### Typographic lens (signature)
 The hero name, every letter absolutely positioned and moved by transform, reacts to the cursor (or sweeps once on touch): near letters go wider and heavier, far ones narrower and lighter, quantised to 100 pre-measured levels so nothing shifts layout. The rest state is the display voice (58 / 850).
@@ -349,10 +351,10 @@ A vertical rail of process steps on the crimson Claudius card; the active step's
 - **Console:** one crimson-labelled line points developers to the public repository.
 
 ### Anchor scroll
-In-page links (menu, dock, CTAs) glide: duration grows with distance (about 0.5s per screen, capped at 1.1s), ease in-out cubic, and a trip longer than four screens is shortened to its last four. Any wheel, touch or key stops it. Targets are measured in normal document flow so earlier sticky cards are revealed correctly; direct hashes and history navigation get the same correction. Reduced motion jumps to the corrected position; the skip link keeps its native jump.
+In-page links (menu, dock, CTAs) travel the full distance with cosine easing. Nominal duration grows with distance up to 1.65s. Slow frames advance the animation by at most 24ms. The key moves to the destination once and resumes tracking on arrival or interruption. Any wheel, touch or key stops it. Targets are measured in normal document flow so earlier sticky cards are revealed correctly; direct hashes and history navigation get the same correction. Reduced motion jumps to the corrected position; the skip link keeps its native jump.
 
 ### Interest tile (signature)
-A themed tile with a fitted condensed word (width 75%) that widens to 150% on hover (or at mid-screen on touch) and a thin line drawing that draws itself on entry and moves its subject on hover.
+A themed tile with a fitted word (width 150%, initially scaled to 60%) that expands to full width on hover (or at mid-screen on touch) and a thin line drawing that draws itself on entry and moves its subject on hover.
 
 ## Do's and Don'ts
 

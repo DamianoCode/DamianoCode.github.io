@@ -5,11 +5,11 @@ import { getProfile } from '../data/profile';
 import { home, localeOf } from '../i18n';
 import { getPublishedPosts } from '../lib/posts';
 
-/**
- * Pasek nagłówka: znak, menu sekcji, skróty do podstron i przełącznik języka. Zwykle renderuje go Base; strona główna wstawia go do
- * arkusza hero, żeby poruszał się razem z nim. Element <header> (landmark banner) daje arkusz, w którym
- * pasek leży.
- */
+interface Props {
+  onHome?: boolean;
+}
+
+const { onHome = false } = Astro.props;
 const locale = localeOf(Astro);
 const profile = getProfile(locale);
 const path = Astro.url.pathname;
@@ -18,18 +18,19 @@ const root = home(locale);
 const hasPosts = locale === 'pl' && (await getPublishedPosts()).length > 0;
 
 const labels = {
-  pl: { nav: 'Główna', projects: 'Projekty', ai: 'Agenci AI', skills: 'Umiejętności', contact: 'Kontakt' },
-  en: { nav: 'Main', projects: 'Projects', ai: 'AI agents', skills: 'Skills', contact: 'Contact' },
+  pl: { nav: 'Główna', projects: 'Projekty', ai: 'Agenci AI', skills: 'Umiejętności', off: 'Po godzinach', contact: 'Kontakt' },
+  en: { nav: 'Main', projects: 'Projects', ai: 'AI agents', skills: 'Skills', off: 'After hours', contact: 'Contact' },
 }[locale];
 
 // Kotwice sekcji są takie same w obu językach; zmienia się tylko strona, na której leżą.
-const anchor = (id: string) => `${root === '/' ? '/' : root}#${id}`;
+const anchor = (id: string) => `${onHome ? '' : root}#${id}`;
 
-// Menu prowadzi wyłącznie do sekcji, w tej samej kolejności co treść strony.
 const nav = [
   { href: anchor('projekty'), label: labels.projects },
-  { href: anchor('ai'), label: labels.ai },
-  { href: anchor('umiejetnosci'), label: labels.skills },
+  { href: anchor('ai'), label: labels.ai, short: 'AI' },
+  { href: anchor('umiejetnosci'), label: labels.skills, short: locale === 'pl' ? 'Stack' : 'Skills' },
+  ...(onHome && hasPosts ? [{ href: '#blog', label: 'Blog' }] : []),
+  ...(onHome ? [{ href: '#po-godzinach', label: labels.off }] : []),
   { href: anchor('kontakt'), label: labels.contact },
 ];
 
@@ -37,7 +38,7 @@ const nav = [
 const isCv = /^\/(en\/)?cv(?:\.html|\/)?$/.test(path);
 // Podstrony mają osobną grupę przy języku; puste strony nie dostają skrótu.
 const pages = [
-  { href: '/blog', label: 'Blog', current: path.startsWith('/blog'), hidden: !hasPosts },
+  { href: '/blog', label: 'Blog', current: path.startsWith('/blog'), hidden: onHome || !hasPosts },
   { href: cvPath(locale), label: 'CV', current: isCv, hidden: !cvReady },
 ].filter((item) => !item.hidden);
 const other = locale === 'pl'
@@ -46,10 +47,14 @@ const other = locale === 'pl'
 ---
 
 <div class="wrap site-head" id="top">
-  <a class="home" href={root}><BrandMark />{profile.wordmark}</a>
-  <nav aria-label={labels.nav}>
+  <a class="home" href={onHome ? '#top' : root}><BrandMark />{profile.wordmark}</a>
+  <nav aria-label={labels.nav} class:list={{ 'with-posts': onHome && hasPosts }}>
     {nav.map((item) => (
-      <a href={item.href}>{item.label}</a>
+      <a href={item.href}>
+        {'short' in item && onHome ? (
+          <><span class="full">{item.label}</span><span class="short">{item.short}</span></>
+        ) : item.label}
+      </a>
     ))}
   </nav>
   <div class="utilities">
@@ -73,7 +78,7 @@ const other = locale === 'pl'
     margin-left: auto;
     padding-left: 2rem;
   }
-  /* Telefon: znak i skróty w pierwszym wierszu, cztery kotwice w całej szerokości pod nimi. */
+  /* Telefon: znak i skróty w pierwszym wierszu, kotwice pod nimi. */
   @media (max-width: 47.99rem) {
     .site-head .utilities {
       order: 1;
@@ -158,11 +163,192 @@ const other = locale === 'pl'
       font-stretch: 78%;
     }
   }
-  /* Najwęższe telefony (320 px): cztery linki w jednym wierszu zamiast samotnego „Kontaktu” w drugim. */
+  /* Najwęższe telefony (320 px): linki pozostają w jednym wierszu. */
   @media (max-width: 22rem) {
     nav {
       gap: 0 0.55rem;
       font-stretch: 70%;
+    }
+  }
+  :global(.hero) .site-head {
+    --fold: 0;
+    --key-pad: 0.4rem;
+    position: fixed;
+    z-index: 6;
+    top: max(env(safe-area-inset-top), var(--sheet-gap));
+    inset-inline: var(--sheet-gap);
+    width: auto;
+    pointer-events: none;
+  }
+  :global(.hero) .site-head::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 2rem;
+    background: var(--brand-paper);
+    pointer-events: auto;
+  }
+  :global(.hero) .site-head::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 2rem;
+    pointer-events: none;
+    border: 1px solid rgb(255 255 255 / 28%);
+    box-shadow: 0 2px 0 var(--brand-ink);
+    opacity: 0;
+  }
+  :global(.hero) .site-head > * { pointer-events: auto; }
+  :global(.hero) .site-head[data-floating] {
+    --ink: var(--brand-paper);
+    --accent: var(--brand-paper);
+    --mark-body: var(--brand-paper);
+  }
+  :global(.hero) .site-head[data-floating]::before { background: var(--brand-ink); }
+  :global(.hero) .site-head[data-floating]::after { opacity: 1; }
+  @media (scripting: none) {
+    :global(.hero) .site-head::after { opacity: 1; }
+  }
+
+  .short { display: none; }
+  :global(.hero) nav {
+    white-space: nowrap;
+    position: relative;
+    isolation: isolate;
+  }
+  :global(.hero) nav::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    inset-block: 0.32rem 0.45rem;
+    left: calc(-1 * var(--key-pad));
+    width: 3rem;
+    transform-origin: left center;
+    transform: translateX(var(--key-x, 0px)) scale(var(--key-scale, 1), 0.74);
+    border-radius: 7% / 0.38rem;
+    background: var(--brand-crimson);
+    box-shadow: 0 3px 0 #801728;
+    opacity: 0;
+  }
+  :global(.hero) .site-head[data-floating] nav:has([aria-current])::before {
+    opacity: 1;
+    transform: translateX(var(--key-x)) scale(var(--key-scale), 1);
+  }
+  :global(.hero) nav a {
+    position: relative;
+    background: none;
+  }
+  :global(.hero) .site-head[data-floating] nav a[aria-current] { color: white; }
+  :global(.hero) nav a::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 0.55rem;
+    height: 2px;
+    background: var(--brand-paper);
+    transform-origin: left;
+    transform: scaleX(var(--read, 0));
+    opacity: 0;
+  }
+  :global(.hero) .site-head[data-floating] nav a[aria-current]::before { opacity: 0.85; }
+  :global(.hero) nav a::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 0.33rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--accent);
+    transform: translateX(-50%) scale(0);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :global(.hero) nav a:not([aria-current]):hover::after {
+      transform: translateX(-50%) scale(1);
+    }
+    :global(.hero) nav a:not([aria-current]):hover { translate: 0 -2px; }
+    :global(.hero) nav a:active { translate: 0 1px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.hero) nav a[aria-current]::before { transition: opacity 130ms 260ms; }
+    :global(.hero) .site-head::before {
+      transition: background-color 240ms cubic-bezier(.7,0,.3,1);
+    }
+    :global(.hero) .site-head::after { transition: opacity 240ms; }
+    :global(.hero) .site-head :is(a, .utilities::before) {
+      transition: color 100ms 65ms, translate 200ms ease-out;
+    }
+    :global(.hero) .site-head :global(.brand-mark .body) { transition: fill 100ms 65ms; }
+    :global(.hero) nav:has(a[aria-current]:active)::before {
+      translate: 0 2px;
+      box-shadow: 0 1px 0 #801728;
+    }
+    :global(.hero) nav a::after { transition: transform 190ms cubic-bezier(.2,.8,.2,1); }
+    :global(.hero) nav::before {
+      transition: translate 90ms, box-shadow 90ms, opacity 160ms, transform 360ms cubic-bezier(.22,1,.32,1);
+    }
+  }
+  @media (min-width: 64rem) {
+    :global(.hero) .site-head { --key-pad: 0.875rem; }
+    :global(.hero) nav { gap: clamp(1.35rem, 2.5vw, 2.5rem); }
+    :global(.hero) .utilities { margin-left: 1.75rem; }
+  }
+  @media (min-width: 48rem) and (max-width: 63.99rem) {
+    :global(.hero) .site-head nav { padding-left: 0.6rem; gap: 0.95rem; }
+    :global(.hero) .site-head { padding-inline: 1.25rem; }
+  }
+  @media (max-width: 23.4374rem) {
+    .short { display: inline; }
+    .full { display: none; }
+  }
+  @media (min-width: 30rem) and (max-width: 34rem) {
+    :global(.hero) nav { gap: 0.875rem; font-stretch: 78%; }
+  }
+  @media (max-width: 38rem), (min-width: 48rem) and (max-width: 58rem) {
+    .with-posts .short { display: inline; }
+    .with-posts .full { display: none; }
+  }
+  @media (max-width: 30rem) {
+    :global(.hero) .site-head { --key-pad: 0.32rem; padding-inline: 0.85rem; }
+    :global(.hero) nav { gap: 0.65rem; }
+  }
+  @media (min-width: 23.4375rem) and (max-width: 26rem), (min-width: 48rem) and (max-width: 52rem) {
+    :global(.hero) nav { font-stretch: 74%; font-size: 1rem; gap: 0.6rem; }
+  }
+  @media (max-width: 23rem) {
+    :global(.hero) .site-head .utilities { gap: 0.6rem; font-size: 0.95rem; }
+    :global(.hero) nav { gap: 0.45rem; font-size: 0.96rem; font-stretch: 72%; }
+    :global(.hero) nav.with-posts { font-stretch: 62%; gap: 0.35rem; }
+  }
+  @media (max-width: 47.99rem) {
+    :global(.hero) .site-head {
+      --lift: var(--fold);
+    }
+    :global(.hero) .site-head::before {
+      /* Z dwóch wierszy (6.5rem) zostaje jeden (3.75rem). */
+      transform-origin: center top;
+      transform: scaleY(calc(1 - 2.75 / 6.5 * var(--lift)));
+      border-radius: 2rem / calc(2rem + 1.5rem * var(--lift));
+    }
+    :global(.hero) .site-head::after {
+      bottom: 2.75rem;
+    }
+    :global(.hero) .site-head:has(.home:focus-visible, .utilities :focus-visible)::after {
+      bottom: 0;
+    }
+    :global(.hero) .site-head nav {
+      justify-content: space-between;
+      transform: translateY(calc(-2.75rem * var(--lift)));
+    }
+    :global(.hero) .site-head :is(.home, .utilities) {
+      /* Oddzielne warstwy na logo i skróty przed pierwszym gestem. */
+      will-change: transform, opacity;
+      transform: translateY(calc(-5rem * var(--lift)));
+      opacity: calc(1 - 2 * var(--lift));
+    }
+    :global(.hero) .site-head:has(.home:focus-visible, .utilities :focus-visible) {
+      --lift: 0;
     }
   }
 </style>

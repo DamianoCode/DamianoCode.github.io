@@ -17,7 +17,7 @@ const copy = {
   pl: {
     title: 'Projekty',
     fit: 2.94,
-    intro: 'Od najnowszych: dwie aplikacje webowe i dwa narzędzia do pracy z agentami AI.',
+    index: 'Wybierz projekt',
     states: 'Stany sygnalizatora',
     tech: 'Technologie',
     codeOf: 'projektu',
@@ -39,7 +39,7 @@ const copy = {
   en: {
     title: 'Projects',
     fit: 2.91,
-    intro: 'Newest first: two web apps and two tools for working with AI agents.',
+    index: 'Choose a project',
     states: 'Signal states',
     tech: 'Technologies',
     codeOf: 'for',
@@ -86,9 +86,18 @@ const codeLink = (p: Project) => p.links.find((l) => l.code);
 ---
 
 <section class="block" id="projekty" aria-labelledby="projekty-h">
-  <div class="wrap">
+  <div class="wrap project-head">
     <h2 id="projekty-h" class="block-title kinetic" style={`--fit: ${copy.fit}`}>{copy.title}</h2>
-    <p class="block-intro">{copy.intro}</p>
+    <ol class="project-index" aria-label={copy.index}>
+      {cases.map(({ project, i }) => (
+        <li>
+          <a href={`#${project.id}`}>
+            <span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            {project.name}
+          </a>
+        </li>
+      ))}
+    </ol>
   </div>
 
   <!--
@@ -120,7 +129,8 @@ const codeLink = (p: Project) => p.links.find((l) => l.code);
                     alt={duo.deskAlt}
                     widths={[700, 1100, 1440, 1920]}
                     sizes="(min-width: 64rem) 46vw, 92vw"
-                    loading="lazy"
+                    loading={i === 0 ? 'eager' : 'lazy'}
+                    fetchpriority={i === 0 ? 'low' : 'auto'}
                   />
                 </div>
                 <div class="phone duo-phone">
@@ -129,7 +139,8 @@ const codeLink = (p: Project) => p.links.find((l) => l.code);
                     alt={duo.phoneAlt}
                     widths={[300, 520, 780]}
                     sizes="(min-width: 64rem) 14vw, 46vw"
-                    loading="lazy"
+                    loading={i === 0 ? 'eager' : 'lazy'}
+                    fetchpriority={i === 0 ? 'low' : 'auto'}
                   />
                 </div>
               </div>
@@ -249,7 +260,8 @@ const codeLink = (p: Project) => p.links.find((l) => l.code);
     cases.addEventListener('focusin', (event) => {
       const target = event.target as HTMLElement;
       const card = target.closest<HTMLElement>('.case');
-      if (!card || !target.matches(':focus-visible')) return;
+      // Fokus na samej karcie po przejściu ze spisu ustawia już anchor-scroll.
+      if (!card || card === target || !target.matches(':focus-visible')) return;
       requestAnimationFrame(() => {
         const box = target.getBoundingClientRect();
         const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
@@ -266,13 +278,56 @@ const codeLink = (p: Project) => p.links.find((l) => l.code);
 </script>
 
 <style>
+  .project-head {
+    display: grid;
+    gap: 1.25rem;
+    align-items: center;
+  }
+  .project-head h2 { margin: 0; }
+  .project-index {
+    display: grid;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .project-index a {
+    display: flex;
+    align-items: baseline;
+    gap: 0.65rem;
+    min-height: 2.75rem;
+    padding-block: 0.7rem;
+    border-top: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+    color: var(--ink);
+    font-family: var(--display);
+    font-stretch: 85%;
+    font-size: clamp(1.05rem, 1.45vw, 1.3rem);
+    font-weight: 650;
+    line-height: 1.25;
+    text-decoration: none;
+  }
+  .project-index span {
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+  }
+  .project-index a:is(:hover, :focus-visible) { color: var(--accent); }
+  @media (prefers-reduced-motion: no-preference) {
+    .project-index a { transition: color 180ms, gap 240ms ease-out; }
+    .project-index a:is(:hover, :focus-visible) { gap: 1rem; }
+  }
+  @media (min-width: 34rem) {
+    .project-index { grid-template-columns: repeat(2, 1fr); column-gap: 1.25rem; }
+  }
+  @media (min-width: 64rem) {
+    .project-head { grid-template-columns: 46% 1fr; }
+  }
+
   /*
     Kształty: karty 1.5-2rem, ekrany w kartach 0.75rem, telefon jak urządzenie, przyciski i tagi w kształcie
     --radius-control. Kolory kart pochodzą z produktów (ze zrzutów); karmin to kolor strony i własnego Claudiusa.
   */
   .case-placemates {
     --bg: #17110d;
-    --glow: rgb(238 143 87 / 0.3);
     --ink: #f4ece3;
     --soft: #bcae9f;
     --accent: #ee8f57;
@@ -282,7 +337,6 @@ const codeLink = (p: Project) => p.links.find((l) => l.code);
   }
   .case-korepetytor {
     --bg: #f3eee7;
-    --glow: rgb(226 96 74 / 0.2);
     --ink: #1c2333;
     --soft: #545d70;
     --accent: #b23d29;
@@ -292,7 +346,6 @@ const codeLink = (p: Project) => p.links.find((l) => l.code);
   .case-widget {
     /* Tło identyczne z tłem zrzutów: elementy widżetu stoją na nim bez widocznych krawędzi. */
     --bg: #0c0c0c;
-    --glow: rgb(227 162 26 / 0.16);
     --ink: #efefef;
     --soft: #a2a2a2;
     --accent: #f0b030;
@@ -303,7 +356,6 @@ const codeLink = (p: Project) => p.links.find((l) => l.code);
     --bg: var(--brand-crimson);
     --select-bg: var(--brand-paper);
     --select-ink: var(--brand-crimson);
-    --glow: rgb(255 255 255 / 0.14);
     --ink: var(--brand-paper);
     --soft: var(--brand-crimson-soft);
     --accent: var(--brand-paper);
@@ -335,7 +387,7 @@ const codeLink = (p: Project) => p.links.find((l) => l.code);
     border-radius: 1.5rem;
     background: var(--bg);
     color: var(--ink);
-    box-shadow: 0 -0.5rem 2.5rem -0.75rem var(--shadow);
+    box-shadow: 0 -1px 0 var(--line);
     scroll-margin-top: 1rem;
   }
   /* Zapisane przy .case, bo skrót `background` w .case zeruje obraz tła ustawiony w samym .case-placemates. */
@@ -345,24 +397,6 @@ const codeLink = (p: Project) => p.links.find((l) => l.code);
     background-size: cover;
   }
 
-  /* Poświata w kolorze produktu: główna plama tam, gdzie wystaje ze sceny (pod telefonem, przy dolnym rogu),
-     i słabsza pod tekstem, żeby druga kolumna nie stała na płaskim tle. Na komputerze strony się zamieniają
-     razem z układem karty. */
-  .case {
-    --glow-x: 70%;
-    --glow-y: 55%;
-    --pool-x: 12%;
-  }
-  .case::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    background:
-      radial-gradient(48% 55% at var(--glow-x) var(--glow-y), var(--glow), transparent 70%),
-      radial-gradient(40% 45% at var(--pool-x) 96%, color-mix(in srgb, var(--glow) 40%, transparent), transparent 70%);
-    pointer-events: none;
-  }
   /* W ciemnym motywie strona i ciemne karty (PlaceMates, widżet) mają prawie tę samą jasność, a czarny cień
      na czarnym nie istnieje: karta traciła krawędzie. Obwódka w kolorze tekstu karty i jasna górna krawędź
      przywracają kształt arkusza bez zmiany jego kolorów. */
@@ -370,8 +404,7 @@ const codeLink = (p: Project) => p.links.find((l) => l.code);
     .case {
       box-shadow:
         0 0 0 1px color-mix(in srgb, var(--ink) 24%, transparent),
-        inset 0 1px 0 color-mix(in srgb, var(--ink) 14%, transparent),
-        0 -0.5rem 2.5rem -0.75rem var(--shadow);
+        inset 0 1px 0 color-mix(in srgb, var(--ink) 14%, transparent);
     }
   }
 
@@ -761,14 +794,6 @@ const codeLink = (p: Project) => p.links.find((l) => l.code);
       grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
       grid-template-areas: 'head head' 'stage text';
     }
-    .case {
-      --glow-x: 80%;
-      --glow-y: 80%;
-    }
-    .case.flip {
-      --glow-x: 20%;
-      --pool-x: 88%;
-    }
     .case-name {
       font-size: min(7.5rem, 6.6vw);
     }
@@ -808,7 +833,7 @@ const codeLink = (p: Project) => p.links.find((l) => l.code);
     }
     .cases:global(.is-stacked) .case {
       position: sticky;
-      top: min(calc(0.5rem + var(--i) * 0.5rem), calc(100svh - var(--h, 100svh) - 0.5rem));
+      top: min(calc(var(--menu-clearance) + var(--i) * 0.5rem), calc(100svh - var(--h, 100svh) - 0.5rem));
     }
   }
 
@@ -822,15 +847,15 @@ const codeLink = (p: Project) => p.links.find((l) => l.code);
     }
     .case {
       position: sticky;
-      top: min(calc(1rem + var(--i) * 0.85rem), calc(100dvh - var(--h, 0px) - 1rem));
-      min-height: calc(100dvh - 2rem - 3 * 0.85rem);
+      top: min(calc(var(--menu-clearance) + var(--i) * 0.85rem), calc(100dvh - var(--h, 0px) - 1rem));
+      min-height: calc(100dvh - var(--menu-clearance) - 1rem - 3 * 0.85rem);
     }
     .case-stage {
       aspect-ratio: auto !important;
     }
   }
   /* Karta wysokości ekranu w niższym oknie (704–800 px): gęstsza wersja, żeby tekst nie wchodził na nagłówek.
-     Dłuższy opis się chowa, a mniejsza nazwa zostawia miejsce scenie. */
+     Mniejsza nazwa zostawia miejsce scenie i opisowi. */
   @media (min-width: 64rem) and (min-height: 44rem) and (max-height: 49.99rem) {
     .case {
       --pad: clamp(1.25rem, 2.5vw, 2.5rem);
@@ -846,7 +871,8 @@ const codeLink = (p: Project) => p.links.find((l) => l.code);
       font-size: 1.15rem;
     }
     .detail {
-      display: none;
+      margin-top: 0.65rem;
+      line-height: 1.45;
     }
     .states,
     .chips {

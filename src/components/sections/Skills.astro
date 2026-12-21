@@ -16,19 +16,19 @@ const copy = {
     title: 'Umiejętności',
     fit: 4.31,
     intro:
-      'Zamiast deklaracji: tabela pokazuje, gdzie naprawdę czego użyłem. Wiersz to umiejętność, kolumna to projekt. Ostatnia kolumna zbiera wcześniejsze repozytoria.',
+      'Od map w PostGIS po aplikacje na Windows. Zobacz, z jakich technologii korzystałem w każdym projekcie.',
     yes: 'tak',
     no: 'nie',
-    also: 'Poza tabelą',
+    also: 'Inne narzędzia',
   },
   en: {
     title: 'Skills',
     fit: 1.8,
     intro:
-      'Instead of claims: the table shows where I actually used what. A row is a skill, a column is a project. The last column collects earlier repositories.',
+      'From maps with PostGIS to Windows apps, here’s what I used on each project.',
     yes: 'yes',
     no: 'no',
-    also: 'Outside the table',
+    also: 'Other tools',
   },
 }[locale];
 
@@ -92,7 +92,7 @@ const columnHref = (id: string) => (id === 'wczesniej' ? '#projekty-archiwum' : 
           {columns
             .filter((c) => s.usedIn.includes(c.id))
             .map((c) => (
-              <span class="where-item" style={`--c: ${tone[c.id]}`}>{c.short}</span>
+              <a class="where-item" href={columnHref(c.id)} style={`--c: ${tone[c.id]}`}>{c.short}</a>
             ))}
         </span>
       </li>
@@ -114,7 +114,7 @@ const columnHref = (id: string) => (id === 'wczesniej' ? '#projekty-archiwum' : 
   thead th,
   thead td {
     position: sticky;
-    top: 0;
+    top: var(--menu-clearance, 0px);
     z-index: 1;
     background: var(--paper);
   }
@@ -230,6 +230,9 @@ const columnHref = (id: string) => (id === 'wczesniej' ? '#projekty-archiwum' : 
     font-size: var(--label);
   }
   .where-item {
+    color: inherit;
+    min-height: 2rem;
+    text-underline-offset: 0.2em;
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;

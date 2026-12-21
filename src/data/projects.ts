@@ -52,11 +52,11 @@ const build = (locale: Locale): Project[] => {
       year: '2026',
       kind: pl ? 'Aplikacja webowa i PWA' : 'Web app and PWA',
       summary: pl
-        ? 'Wspólna mapa dla paczki znajomych: miejsca, w które naprawdę chodzicie, i wasze oceny.'
-        : 'A shared map for a group of friends: the places you actually go to, and your ratings.',
+        ? 'Na jednej mapie zbieracie ze znajomymi ulubione miejsca i planujecie wspólne wypady.'
+        : 'Friends save their favourite places on a shared map and plan trips together.',
       detail: pl
-        ? 'Każda kategoria ma własny sposób oceniania: kawiarnię ocenia się za kawę, klimat i ceny, a punkt widokowy za widok i podejście. Do tego wspólne listy, planer wypadów z trasami i powiadomienia push. Ta sama kawiarnia oceniona w trzech grupach trafia do jednego rankingu. Działa jako PWA.'
-        : 'Every category has its own way of rating: a café is rated for coffee, atmosphere and prices, a viewpoint for the view and the climb. On top of that, shared lists, a trip planner with routes and push notifications. The same café rated in three groups lands in a single ranking. Works as a PWA.',
+        ? 'Dla każdej kategorii dobrałem inne kryteria. W kawiarni oceniacie kawę, klimat i ceny, a na punkcie widokowym sam widok i podejście. Oceny tego samego miejsca z kilku grup trafiają do jednego rankingu.'
+        : 'I tailored the rating criteria to each category. Friends rate cafés on coffee, atmosphere and price, and viewpoints on the view and the climb. Ratings from different groups feed into a single ranking.',
       stack: ['Next.js 16', 'React 19', 'Supabase', 'PostGIS', 'Drizzle', 'MapLibre', 'Tailwind'],
       links: [
         { href: 'https://placemates.pl', label: 'placemates.pl' },
@@ -72,11 +72,11 @@ const build = (locale: Locale): Project[] => {
       kind: pl ? 'Aplikacja webowa i PWA' : 'Web app and PWA',
       status: pl ? 'w budowie' : 'in progress',
       summary: pl
-        ? 'Aplikacja, która zastępuje korepetytorowi angielskiego segregator: uczniowie, terminarz, plany lekcji i sprawdziany.'
-        : 'An app that replaces an English tutor’s binder: students, schedule, lesson plans and tests.',
+        ? 'Zamiast przepisywać notatki z lekcji angielskiego, korepetytor otwiera gotowy plan kolejnych zajęć.'
+        : 'An English tutor opens the next lesson plan with unfinished work already in place.',
       detail: pl
-        ? 'Stałe terminy same tworzą lekcje na 8 tygodni do przodu, a lekcję przenosi się przeciągnięciem w widoku tygodnia. Notatka po lekcji zajmuje pół minuty: niezrobione punkty planu przechodzą na kolejne zajęcia. Sprawdzian jednym kliknięciem wstawia powtórkę na początek planu i oznacza tematy na mapie. Działa w przeglądarce i jako PWA na telefonie. Repozytorium jest prywatne, a aplikację rozwijam dalej.'
-        : 'Recurring slots create lessons 8 weeks ahead, and a lesson moves with a drag in the week view. A note after the lesson takes half a minute: unfinished plan items carry over to the next one. A test adds a review to the start of the plan with one click and marks the topics on the map. Runs in the browser and as a PWA on the phone. The repository is private and I keep developing the app.',
+        ? 'Aplikacja układa terminarz na osiem tygodni i przenosi niezrealizowane punkty na następną lekcję. Przed sprawdzianem jednym kliknięciem można dodać powtórkę na początek planu.'
+        : 'The app schedules eight weeks of lessons and carries unfinished topics forward. Before a test, the tutor can add a review to the top of the plan in one click.',
       stack: ['Next.js 16', 'React 19', 'PostgreSQL', 'Drizzle', 'Better Auth', 'dnd-kit', 'Zod', 'Vitest', 'Tailwind'],
       // Repozytorium jest prywatne, więc zamiast kodu: prośba o pokaz.
       links: [{ href: mailto(getSubjects(locale).tutorDemo), label: pl ? 'Poproś o pokaz' : 'Ask for a demo' }],
@@ -89,11 +89,11 @@ const build = (locale: Locale): Project[] => {
       year: '2026',
       kind: pl ? 'Aplikacja na Windows' : 'Windows app',
       summary: pl
-        ? 'Sygnalizator przy krawędzi ekranu Windows, który mówi, która sesja Claude Code czeka na Ciebie.'
-        : 'A signal light at the edge of the Windows screen that tells you which Claude Code session is waiting for you.',
+        ? 'Która sesja Claude Code czeka na odpowiedź? Wystarczy rzut oka na krawędź ekranu w Windows.'
+        : 'Which Claude Code session needs a reply? A glance at the edge of the Windows desktop tells you.',
       detail: pl
-        ? 'Obok świateł widać limit 5-godzinny i tygodniowy z prognozą do resetu oraz zajętość kontekstu każdej sesji. Aktualizuje się sam, paczkami różnicowymi.'
-        : 'Next to the lights you see the 5-hour and weekly limits with a forecast until reset, and how full the context of each session is. It updates itself with delta packages.',
+        ? 'Widżet pokazuje zajętość kontekstu każdej sesji i prognozuje zużycie limitów na pięć godzin i na tydzień. Aktualizuje się automatycznie, pobierając tylko różnice.'
+        : 'The widget tracks context usage for each session and projects usage against the five-hour and weekly limits. It downloads only the changes when updating.',
       states: pl
         ? [
             { tone: 'red', label: 'Czeka na Ciebie', text: 'zgoda albo odpowiedź' },
@@ -125,8 +125,8 @@ const build = (locale: Locale): Project[] => {
         ? 'Wtyczka do Claude Code, która dobiera sposób pracy do ryzyka zmiany.'
         : 'A Claude Code plugin that matches the way of working to the risk of a change.',
       detail: pl
-        ? 'Drobną poprawkę wprowadza od razu. Większą zmianę najpierw klasyfikuje, spisuje, co ma powstać, i rozdziela pracę między czterech agentów na różnych modelach, a na końcu zleca niezależny przegląd. Chroni przed poprawnym zbudowaniem złej rzeczy i przed naprawianiem błędu, którego nikt nie zlokalizował.'
-        : 'A small fix goes in straight away. A bigger change is classified first, written down as what should be built and split between four agents on different models, with an independent review at the end. It guards against correctly building the wrong thing and against fixing a bug nobody has located.',
+        ? 'Drobną poprawkę wprowadza od razu. Przy większej zmianie spisuje wymagania, dzieli pracę między czterech agentów na różnych modelach i zleca niezależny przegląd kodu.'
+        : 'Small fixes go straight in. For larger changes, Claudius records requirements, splits the work among four agents on different models and requests an independent code review.',
       stack: ['Claude Code', pl ? 'podagenci' : 'subagents', pl ? 'hooki' : 'hooks', 'Node.js'],
       links: [code('https://github.com/DamianoCode/claudius', locale)],
     },
