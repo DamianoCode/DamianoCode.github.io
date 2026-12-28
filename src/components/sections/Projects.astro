@@ -1,17 +1,21 @@
 ---
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import ClaudiusFlow from '../ClaudiusFlow.astro';
 import placematesShot from '../../assets/projects/placemates.png';
 import placematesMap from '../../assets/projects/placemates-map-telefon.png';
 import tutorWeek from '../../assets/projects/korepetytor-terminarz-desktop.png';
 import tutorToday from '../../assets/projects/korepetytor-dzis-telefon.png';
 import widgetStates from '../../assets/projects/widget-stany.png';
+import widgetStatesPhone from '../../assets/projects/widget-stany-telefon.png';
 import { getArchive, getProjects, type Project } from '../../data/projects';
 import { localeOf } from '../../i18n';
 
 const locale = localeOf(Astro);
 const projects = getProjects(locale);
 const archive = getArchive(locale);
+
+// Szeroka plansza widżetu na komputer; na telefonie zastępuje ją pionowa.
+const widgetWide = await getImage({ src: widgetStates, widths: [900, 1300, 1900, 2600] });
 
 const copy = {
   pl: {
@@ -24,7 +28,7 @@ const copy = {
     earlier: 'Wcześniej',
     archive: 'Starsze repozytoria, 2021–2022',
     widgetAlt:
-      'Wszystkie stany widżetu: pełny widok sygnalizatora w czterech stanach (czeka na Ciebie, pracuje, nowy wynik, nic nie czeka) z limitami konta, panel sesji po najechaniu, tryb mini, maskotka i wyspa przy krawędzi ekranu',
+      'Wszystkie stany widżetu: pełny widok sygnalizatora w czterech stanach (czeka na Ciebie, pracuje, nowy wynik, nic nie czeka) z limitami konta, panel sesji po najechaniu, tryb mini, robot Pet z czterema nastrojami i trzema strojami oraz wyspa przy krawędzi ekranu',
     alts: {
       placemates: [
         'Ekran startowy PlaceMates: hasło „Wróć do wspólnego atlasu”, formularz logowania i karty kategorii miejsc',
@@ -46,7 +50,7 @@ const copy = {
     earlier: 'Earlier',
     archive: 'Older repositories, 2021–2022',
     widgetAlt:
-      'Every state of the widget: the full signal view in four states (waiting for you, working, new result, nothing waiting) with account limits, the session panel on hover, mini mode, the mascot and the island at the screen edge',
+      'Every state of the widget: the full signal view in four states (waiting for you, working, new result, nothing waiting) with account limits, the session panel on hover, mini mode, the Pet robot with four moods and three outfits, and the island at the screen edge',
     alts: {
       placemates: [
         'PlaceMates start screen (in Polish): the line “Back to the shared atlas”, a sign-in form and place category cards',
@@ -148,13 +152,22 @@ const codeLink = (p: Project) => p.links.find((l) => l.code);
 
             {p.id === 'widget' && (
               <div class="rig rig-widget">
-                <Image
-                  src={widgetStates}
-                  alt={copy.widgetAlt}
-                  widths={[700, 1100, 1600, 2200]}
-                  sizes="(min-width: 64rem) 46vw, 92vw"
-                  loading="lazy"
-                />
+                <picture>
+                  <source
+                    media="(min-width: 64rem)"
+                    srcset={widgetWide.srcSet.attribute}
+                    sizes="50vw"
+                    width={widgetStates.width}
+                    height={widgetStates.height}
+                  />
+                  <Image
+                    src={widgetStatesPhone}
+                    alt={copy.widgetAlt}
+                    widths={[700, 1100, 1600, 2200]}
+                    sizes="92vw"
+                    loading="lazy"
+                  />
+                </picture>
               </div>
             )}
 
@@ -456,7 +469,7 @@ const codeLink = (p: Project) => p.links.find((l) => l.code);
     aspect-ratio: 100 / 128;
   }
   .case-widget .case-stage {
-    aspect-ratio: 100 / 90;
+    aspect-ratio: 100 / 107;
   }
 
   /* Scena dopasowuje szerokość tak, by w całości zmieściła się w dostępnym miejscu. */
@@ -504,11 +517,11 @@ const codeLink = (p: Project) => p.links.find((l) => l.code);
     translate: -50% 0;
   }
 
-  /* Widżet: jedna plansza ze wszystkimi trybami i stanami. Jej tło to tło karty (#0c0c0c), więc plansza nie ma
+  /* Widżet: jedna plansza ze wszystkimi trybami i stanami (pionowa, a od 64rem szeroka). Jej tło to tło karty (#0c0c0c), więc plansza nie ma
      ramki, a rozjaśnianie gasi to tło także na poświacie karty: tryby stoją wprost na karcie. Mieszanie jest na
      całej scenie, bo animacja wejścia izoluje jej zawartość od tła. */
   .rig-widget {
-    --ratio: 1.12;
+    --ratio: 0.938;
     mix-blend-mode: lighten;
   }
 
@@ -807,7 +820,11 @@ const codeLink = (p: Project) => p.links.find((l) => l.code);
       aspect-ratio: 100 / 66;
     }
     .case-widget .case-stage {
-      aspect-ratio: 100 / 89;
+      aspect-ratio: 100 / 70;
+    }
+
+    .rig-widget {
+      --ratio: 1.444;
     }
 
     /* Laptop: ekran po lewej, telefon przy prawej krawędzi, opuszczony w dół. */
